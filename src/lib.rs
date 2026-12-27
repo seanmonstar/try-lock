@@ -101,16 +101,22 @@ impl<T> TryLock<T> {
     /// `None`. You can try to acquire again whenever you want, perhaps
     /// by spinning a few times, or by using some other means of
     /// notification.
+    ///
+    /// This is a deprecated alias for
+    /// [`try_lock_explicit`](TryLock::try_lock_explicit).
+    ///
+    /// # Panic
+    ///
+    /// This method panics if `lock_order` is not any of `Acquire`, `AcqRel`,
+    /// and `SeqCst`, or `unlock_order` is not any of `Release` and `SeqCst`.
     #[inline]
-    #[deprecated(
-        since = "0.2.3",
-        note = "This method is actually unsafe because it unsafely allows \
-        the use of weaker memory ordering. Please use try_lock_explicit instead"
-    )]
-    pub fn try_lock_order(&self, lock_order: Ordering, unlock_order: Ordering) -> Option<Locked<'_, T>> {
-        unsafe {
-            self.try_lock_explicit_unchecked(lock_order, unlock_order)
-        }
+    #[deprecated(since = "0.2.3", note = "Please use try_lock_explicit instead")]
+    pub fn try_lock_order(
+        &self,
+        lock_order: Ordering,
+        unlock_order: Ordering,
+    ) -> Option<Locked<'_, T>> {
+        self.try_lock_explicit(lock_order, unlock_order)
     }
 
     /// Try to acquire the lock of this value using the specified lock and
